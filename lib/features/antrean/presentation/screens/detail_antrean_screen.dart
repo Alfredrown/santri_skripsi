@@ -267,14 +267,16 @@ class DetailAntreanScreen extends ConsumerWidget {
                               ),
                               const Gap(10),
                               Expanded(
-                                child: LinearProgressIndicator(
-                                  value: progressRatio,
-                                  minHeight: 6,
-                                  backgroundColor: const Color(0xFFCBD5E1),
-                                  color: isYourTurn
-                                      ? AppColors.success
-                                      : AppColors.primary,
-                                  borderRadius: BorderRadius.circular(4),
+                                child: ExcludeSemantics(
+                                  child: LinearProgressIndicator(
+                                    value: progressRatio,
+                                    minHeight: 6,
+                                    backgroundColor: const Color(0xFFCBD5E1),
+                                    color: isYourTurn
+                                        ? AppColors.success
+                                        : AppColors.primary,
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
                                 ),
                               ),
                               const Gap(10),

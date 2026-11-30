@@ -103,10 +103,10 @@ class _OperationStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MergeSemantics(
-      child: Semantics(
-        label: '$title, $count dari $total tersedia',
-        child: Container(
+    return Semantics(
+      label: '$title, $count dari $total tersedia',
+      excludeSemantics: true,
+      child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.surface,
@@ -142,17 +142,18 @@ class _OperationStatusCard extends StatelessWidget {
                 ),
               ),
               const Gap(10),
-              LinearProgressIndicator(
-                value: count / total,
-                minHeight: 5,
-                backgroundColor: const Color(0xFFE5E7EB),
-                color: const Color(0xFF0055D4),
-                borderRadius: BorderRadius.circular(4),
+              ExcludeSemantics(
+                child: LinearProgressIndicator(
+                  value: count / total,
+                  minHeight: 5,
+                  backgroundColor: const Color(0xFFE5E7EB),
+                  color: const Color(0xFF0055D4),
+                  borderRadius: BorderRadius.circular(4),
+                ),
               ),
             ],
           ),
         ),
-      ),
     );
   }
 }

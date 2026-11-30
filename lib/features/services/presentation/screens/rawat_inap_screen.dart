@@ -139,10 +139,10 @@ class RawatInapScreen extends StatelessWidget {
                       children: _rooms.map((room) {
                         return SizedBox(
                           width: cardWidth,
-                          child: MergeSemantics(
-                            child: Semantics(
+                          child: Semantics(
                               label:
                                   'Kamar ${room.name}, tersedia ${room.available} dari ${room.total} tempat tidur',
+                              excludeSemantics: true,
                               child: Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
@@ -179,18 +179,19 @@ class RawatInapScreen extends StatelessWidget {
                                       ),
                                     ),
                                     const Gap(8),
-                                    LinearProgressIndicator(
-                                      value: room.available / room.total,
-                                      minHeight: 5,
-                                      backgroundColor: const Color(0xFFE5E7EB),
-                                      color: room.accentColor,
-                                      borderRadius: BorderRadius.circular(4),
+                                    ExcludeSemantics(
+                                      child: LinearProgressIndicator(
+                                        value: room.available / room.total,
+                                        minHeight: 5,
+                                        backgroundColor: const Color(0xFFE5E7EB),
+                                        color: room.accentColor,
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
                             ),
-                          ),
                         );
                       }).toList(),
                     );
