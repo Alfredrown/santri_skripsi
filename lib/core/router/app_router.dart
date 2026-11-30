@@ -56,6 +56,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const DetailAntreanScreen(),
       ),
       GoRoute(
+        path: '/detail-antrean/:id',
+        name: 'detail-antrean-by-id',
+        builder: (context, state) => DetailAntreanScreen(
+          appointmentId: state.pathParameters['id'],
+        ),
+      ),
+      GoRoute(
         path: '/rawat-inap',
         name: 'rawat-inap',
         builder: (context, state) => const RawatInapScreen(),

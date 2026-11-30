@@ -209,8 +209,11 @@ class BookingStep6SuccessScreen extends ConsumerWidget {
                       reminderBadge = 'H-$diffDays';
                     }
 
-                    ref.read(homeProvider.notifier).setUpcomingAppointment(
+                    final newApptId =
+                        'appt-${DateTime.now().millisecondsSinceEpoch}';
+                    ref.read(homeProvider.notifier).addUpcomingAppointment(
                           UpcomingAppointment(
+                            id: newApptId,
                             doctorName: booking.selectedDoctor,
                             clinicInfo:
                                 '${booking.clinicCategory} • ${booking.selectedPoli}',
@@ -227,7 +230,7 @@ class BookingStep6SuccessScreen extends ConsumerWidget {
                           body:
                               'Antrean #001 untuk ${booking.selectedDoctor} (${booking.selectedPoli}) pada ${booking.selectedDate} pukul ${booking.selectedTime} berhasil terdaftar.',
                           type: NotificationType.reminder,
-                          routeTarget: '/detail-antrean',
+                          routeTarget: '/detail-antrean/$newApptId',
                         );
 
                     AppToast.showSuccess(

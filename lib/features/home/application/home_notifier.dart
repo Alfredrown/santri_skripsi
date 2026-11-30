@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
-import 'package:material_ui/material_ui.dart';
 
 class UpcomingAppointment {
   const UpcomingAppointment({
+    required this.id,
     required this.doctorName,
     required this.clinicInfo,
     required this.badgeLabel,
@@ -14,6 +15,7 @@ class UpcomingAppointment {
     required this.currentQueueNumber,
   });
 
+  final String id;
   final String doctorName;
   final String clinicInfo;
   final String badgeLabel;
@@ -21,6 +23,21 @@ class UpcomingAppointment {
   final String timeLabel;
   final int userQueueNumber;
   final int currentQueueNumber;
+
+  UpcomingAppointment copyWith({
+    int? currentQueueNumber,
+  }) {
+    return UpcomingAppointment(
+      id: id,
+      doctorName: doctorName,
+      clinicInfo: clinicInfo,
+      badgeLabel: badgeLabel,
+      dateLabel: dateLabel,
+      timeLabel: timeLabel,
+      userQueueNumber: userQueueNumber,
+      currentQueueNumber: currentQueueNumber ?? this.currentQueueNumber,
+    );
+  }
 }
 
 class HospitalServiceItem {
@@ -45,7 +62,7 @@ class HomeState {
     required this.userName,
     required this.searchQuery,
     required this.selectedNavIndex,
-    required this.upcomingAppointment,
+    required this.upcomingAppointments,
     required this.services,
   });
 
@@ -53,22 +70,29 @@ class HomeState {
   final String userName;
   final String searchQuery;
   final int selectedNavIndex;
-  final UpcomingAppointment? upcomingAppointment;
+  final List<UpcomingAppointment> upcomingAppointments;
   final List<HospitalServiceItem> services;
+
+  UpcomingAppointment? findAppointmentById(String? id) {
+    if (upcomingAppointments.isEmpty) return null;
+    if (id == null || id.isEmpty) return upcomingAppointments.first;
+    return upcomingAppointments.firstWhere(
+      (a) => a.id == id,
+      orElse: () => upcomingAppointments.first,
+    );
+  }
 
   HomeState copyWith({
     String? searchQuery,
     int? selectedNavIndex,
-    UpcomingAppointment? upcomingAppointment,
-    bool clearAppointment = false,
+    List<UpcomingAppointment>? upcomingAppointments,
   }) {
     return HomeState(
       dateText: dateText,
       userName: userName,
       searchQuery: searchQuery ?? this.searchQuery,
       selectedNavIndex: selectedNavIndex ?? this.selectedNavIndex,
-      upcomingAppointment:
-          clearAppointment ? null : (upcomingAppointment ?? this.upcomingAppointment),
+      upcomingAppointments: upcomingAppointments ?? this.upcomingAppointments,
       services: services,
     );
   }
@@ -82,15 +106,18 @@ class HomeNotifier extends Notifier<HomeState> {
       userName: 'Ahmed',
       searchQuery: '',
       selectedNavIndex: 0,
-      upcomingAppointment: UpcomingAppointment(
-        doctorName: 'Dr. Malik Kudus',
-        clinicInfo: 'Klinik Spesialis • Poli Anak',
-        badgeLabel: 'HARI INI',
-        dateLabel: 'Senin, 1 November',
-        timeLabel: '09.00 - 10.00',
-        userQueueNumber: 16,
-        currentQueueNumber: 11,
-      ),
+      upcomingAppointments: [
+        UpcomingAppointment(
+          id: 'appt-initial',
+          doctorName: 'Dr. Malik Kudus',
+          clinicInfo: 'Klinik Spesialis • Poli Anak',
+          badgeLabel: 'HARI INI',
+          dateLabel: 'Senin, 1 November',
+          timeLabel: '09.00 - 10.00',
+          userQueueNumber: 16,
+          currentQueueNumber: 11,
+        ),
+      ],
       services: [
         HospitalServiceItem(
           id: 'klinik-spesialis',
@@ -146,33 +173,30 @@ class HomeNotifier extends Notifier<HomeState> {
     state = state.copyWith(selectedNavIndex: index);
   }
 
-  void setUpcomingAppointment(UpcomingAppointment appointment) {
+  void addUpcomingAppointment(UpcomingAppointment appointment) {
     state = state.copyWith(
-      upcomingAppointment: appointment,
+      upcomingAppointments: [appointment, ...state.upcomingAppointments],
       selectedNavIndex: 0,
     );
   }
 
-  void advanceCurrentQueue() {
-    final appt = state.upcomingAppointment;
-    if (appt == null) return;
-    if (appt.currentQueueNumber < appt.userQueueNumber) {
-      state = state.copyWith(
-        upcomingAppointment: UpcomingAppointment(
-          doctorName: appt.doctorName,
-          clinicInfo: appt.clinicInfo,
-          badgeLabel: appt.badgeLabel,
-          dateLabel: appt.dateLabel,
-          timeLabel: appt.timeLabel,
-          userQueueNumber: appt.userQueueNumber,
-          currentQueueNumber: appt.currentQueueNumber + 1,
-        ),
-      );
-    }
+  void advanceCurrentQueue(String id) {
+    state = state.copyWith(
+      upcomingAppointments: [
+        for (final appt in state.upcomingAppointments)
+          if (appt.id == id && appt.currentQueueNumber < appt.userQueueNumber)
+            appt.copyWith(currentQueueNumber: appt.currentQueueNumber + 1)
+          else
+            appt,
+      ],
+    );
   }
 
-  void cancelAppointment() {
-    state = state.copyWith(clearAppointment: true);
+  void cancelAppointment(String id) {
+    state = state.copyWith(
+      upcomingAppointments:
+          state.upcomingAppointments.where((a) => a.id != id).toList(),
+    );
   }
 }
 

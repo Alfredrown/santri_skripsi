@@ -12,11 +12,15 @@ import '../../../../core/widgets/secondary_page_header.dart';
 import '../../../home/application/home_notifier.dart';
 
 class DetailAntreanScreen extends ConsumerWidget {
-  const DetailAntreanScreen({super.key});
+  const DetailAntreanScreen({super.key, this.appointmentId});
+
+  final String? appointmentId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final appointment = ref.watch(homeProvider).upcomingAppointment;
+    final appointment =
+        ref.watch(homeProvider).findAppointmentById(appointmentId);
+    final activeId = appointment?.id ?? 'appt-initial';
     final userQueue = appointment?.userQueueNumber ?? 16;
     final currentQueue = appointment?.currentQueueNumber ?? 11;
     final patientsAhead = (userQueue - currentQueue).clamp(0, 999);
@@ -352,7 +356,7 @@ class DetailAntreanScreen extends ConsumerWidget {
                             onPressed: () {
                               ref
                                   .read(homeProvider.notifier)
-                                  .advanceCurrentQueue();
+                                  .advanceCurrentQueue(activeId);
                               final nextAhead = patientsAhead - 1;
                               if (nextAhead == 0) {
                                 AppToast.showSuccess(
@@ -505,7 +509,9 @@ class DetailAntreanScreen extends ConsumerWidget {
                     onPressed: () async {
                       final confirmed = await showCancelQueueDialog(context);
                       if (confirmed && context.mounted) {
-                        ref.read(homeProvider.notifier).cancelAppointment();
+                        ref
+                            .read(homeProvider.notifier)
+                            .cancelAppointment(activeId);
                         AppToast.showInfo(
                           context,
                           'Pemeriksaan telah dibatalkan.',

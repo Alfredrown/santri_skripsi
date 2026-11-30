@@ -132,34 +132,22 @@ class _HomeTabBody extends StatelessWidget {
                 ],
                 const Gap(24),
 
-                // 3. Jadwal Mendatang
-                if (homeState.upcomingAppointment != null) ...[
-                  Semantics(
-                    header: true,
-                    child: const Text(
-                      'Jadwal Mendatang',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.onSurface,
-                      ),
-                    ),
-                  ),
-                  const Gap(12),
-                  _UpcomingAppointmentCard(
-                    appointment: homeState.upcomingAppointment!,
-                    onCancel: () async {
+                // 3. Jadwal Mendatang (Carousel + "+n" indicator when > 1)
+                if (homeState.upcomingAppointments.isNotEmpty) ...[
+                  _UpcomingAppointmentsSection(
+                    appointments: homeState.upcomingAppointments,
+                    onCancel: (appt) async {
                       final confirmed = await showCancelQueueDialog(context);
                       if (confirmed && context.mounted) {
-                        notifier.cancelAppointment();
+                        notifier.cancelAppointment(appt.id);
                         AppToast.showInfo(
                           context,
                           'Jadwal kunjungan telah dibatalkan.',
                         );
                       }
                     },
-                    onDetail: () {
-                      context.push('/detail-antrean');
+                    onDetail: (appt) {
+                      context.push('/detail-antrean/${appt.id}');
                     },
                   ),
                   const Gap(24),
@@ -665,6 +653,160 @@ class _SearchResultTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _UpcomingAppointmentsSection extends StatefulWidget {
+  const _UpcomingAppointmentsSection({
+    required this.appointments,
+    required this.onCancel,
+    required this.onDetail,
+  });
+
+  final List<UpcomingAppointment> appointments;
+  final ValueChanged<UpcomingAppointment> onCancel;
+  final ValueChanged<UpcomingAppointment> onDetail;
+
+  @override
+  State<_UpcomingAppointmentsSection> createState() =>
+      _UpcomingAppointmentsSectionState();
+}
+
+class _UpcomingAppointmentsSectionState
+    extends State<_UpcomingAppointmentsSection> {
+  final PageController _pageController = PageController();
+  int _currentIndex = 0;
+
+  @override
+  void didUpdateWidget(covariant _UpcomingAppointmentsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_currentIndex >= widget.appointments.length &&
+        widget.appointments.isNotEmpty) {
+      _currentIndex = widget.appointments.length - 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final total = widget.appointments.length;
+    final extraCount = total - 1;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Semantics(
+              header: true,
+              child: const Text(
+                'Jadwal Mendatang',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.onSurface,
+                ),
+              ),
+            ),
+            if (extraCount > 0)
+              Semantics(
+                button: true,
+                label:
+                    '+$extraCount antrean aktif lainnya. Ketuk dua kali untuk melihat jadwal berikutnya',
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: () {
+                    final next = (_currentIndex + 1) % total;
+                    _pageController.animateToPage(
+                      next,
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeOut,
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(20),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: A11yConstants.minTouchTargetSize,
+                    ),
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryContainer,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '+$extraCount lainnya',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryNavy,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const Gap(12),
+        if (total == 1)
+          _UpcomingAppointmentCard(
+            appointment: widget.appointments.first,
+            onCancel: () => widget.onCancel(widget.appointments.first),
+            onDetail: () => widget.onDetail(widget.appointments.first),
+          )
+        else ...[
+          SizedBox(
+            height: 256,
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: total,
+              onPageChanged: (idx) => setState(() => _currentIndex = idx),
+              itemBuilder: (context, index) {
+                final appt = widget.appointments[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _UpcomingAppointmentCard(
+                    appointment: appt,
+                    onCancel: () => widget.onCancel(appt),
+                    onDetail: () => widget.onDetail(appt),
+                  ),
+                );
+              },
+            ),
+          ),
+          const Gap(10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(total, (index) {
+              final isActive = index == _currentIndex;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                width: isActive ? 22 : 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: isActive ? AppColors.primary : AppColors.outline,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              );
+            }),
+          ),
+        ],
+      ],
     );
   }
 }
