@@ -165,7 +165,7 @@ class _HomeTabBody extends StatelessWidget {
                   const Gap(24),
                 ],
 
-                // 4. Layanan Utama Rumah Sakit (2x3 Grid)
+                // 4. Layanan Utama Rumah Sakit (2x2 Clinic Grid)
                 Semantics(
                   header: true,
                   child: const Text(
@@ -179,14 +179,43 @@ class _HomeTabBody extends StatelessWidget {
                 ),
                 const Gap(10),
                 _HospitalServicesGrid(
-                  services: homeState.services,
+                  services: homeState.services
+                      .where(
+                        (s) =>
+                            s.id != 'layanan-kamar' &&
+                            s.id != 'layanan-operasi',
+                      )
+                      .toList(),
+                  onServiceTap: (service) => onStartClinicFlow(service.title),
+                ),
+                const Gap(24),
+
+                // 5. Informasi Rumah Sakit (Dedicated Section)
+                Semantics(
+                  header: true,
+                  child: const Text(
+                    'Informasi Rumah Sakit',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.onSurface,
+                    ),
+                  ),
+                ),
+                const Gap(10),
+                _HospitalServicesGrid(
+                  services: homeState.services
+                      .where(
+                        (s) =>
+                            s.id == 'layanan-kamar' ||
+                            s.id == 'layanan-operasi',
+                      )
+                      .toList(),
                   onServiceTap: (service) {
                     if (service.id == 'layanan-kamar') {
                       context.push('/rawat-inap');
                     } else if (service.id == 'layanan-operasi') {
                       context.push('/pelayanan-operasi');
-                    } else {
-                      onStartClinicFlow(service.title);
                     }
                   },
                 ),
