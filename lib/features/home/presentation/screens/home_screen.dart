@@ -770,7 +770,7 @@ class _UpcomingAppointmentsSectionState
           )
         else ...[
           SizedBox(
-            height: 256,
+            height: 280 * MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.8),
             child: PageView.builder(
               controller: _pageController,
               itemCount: total,
@@ -779,10 +779,13 @@ class _UpcomingAppointmentsSectionState
                 final appt = widget.appointments[index];
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: _UpcomingAppointmentCard(
-                    appointment: appt,
-                    onCancel: () => widget.onCancel(appt),
-                    onDetail: () => widget.onDetail(appt),
+                  child: SingleChildScrollView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: _UpcomingAppointmentCard(
+                      appointment: appt,
+                      onCancel: () => widget.onCancel(appt),
+                      onDetail: () => widget.onDetail(appt),
+                    ),
                   ),
                 );
               },
