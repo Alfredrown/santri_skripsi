@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/accessibility/a11y_announcer.dart';
 import '../../../../core/accessibility/a11y_constants.dart';
+import '../../../../core/accessibility/accessible_route.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -28,7 +29,16 @@ class HomeScreen extends ConsumerWidget {
     final notifications = ref.watch(notificationProvider);
     final unreadCount = notifications.where((n) => !n.isRead).length;
 
-    return Scaffold(
+    const tabTitles = [
+      'Beranda Santri',
+      'Jadwal Poliklinik',
+      'Riwayat Pemeriksaan',
+      'Pengaturan Akun',
+    ];
+
+    return AccessibleRoute(
+      title: tabTitles[homeState.selectedNavIndex],
+      child: Scaffold(
       backgroundColor: AppColors.background,
       body: IndexedStack(
         index: homeState.selectedNavIndex,
@@ -54,6 +64,7 @@ class HomeScreen extends ConsumerWidget {
           const labels = ['Home', 'Jadwal', 'Riwayat', 'Settings'];
           A11yAnnouncer.announce(context, 'Tab ${labels[index]} dipilih');
         },
+      ),
       ),
     );
   }
