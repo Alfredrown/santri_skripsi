@@ -1005,7 +1005,8 @@ class _HospitalServicesGrid extends StatelessWidget {
                 hint: service.semanticDescription,
                 excludeSemantics: true,
                 child: Material(
-                  color: AppColors.surface,
+                  color: const Color(0xFFFFFFFF),
+                  surfaceTintColor: Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                   elevation: 0.5,
                   shadowColor: Colors.black12,
