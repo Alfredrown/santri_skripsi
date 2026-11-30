@@ -675,7 +675,6 @@ class _UpcomingAppointmentsSection extends StatefulWidget {
 
 class _UpcomingAppointmentsSectionState
     extends State<_UpcomingAppointmentsSection> {
-  final PageController _pageController = PageController();
   int _currentIndex = 0;
 
   @override
@@ -687,16 +686,24 @@ class _UpcomingAppointmentsSectionState
     }
   }
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
+  void _goToNext() {
+    setState(() {
+      _currentIndex = (_currentIndex + 1) % widget.appointments.length;
+    });
+  }
+
+  void _goToPrev() {
+    setState(() {
+      _currentIndex = (_currentIndex - 1 + widget.appointments.length) %
+          widget.appointments.length;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final total = widget.appointments.length;
     final extraCount = total - 1;
+    final activeAppt = widget.appointments[_currentIndex.clamp(0, total - 1)];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -723,14 +730,7 @@ class _UpcomingAppointmentsSectionState
                     '+$extraCount antrean aktif lainnya. Ketuk dua kali untuk melihat jadwal berikutnya',
                 excludeSemantics: true,
                 child: InkWell(
-                  onTap: () {
-                    final next = (_currentIndex + 1) % total;
-                    _pageController.animateToPage(
-                      next,
-                      duration: const Duration(milliseconds: 280),
-                      curve: Curves.easeOut,
-                    );
-                  },
+                  onTap: _goToNext,
                   borderRadius: BorderRadius.circular(20),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
@@ -762,48 +762,46 @@ class _UpcomingAppointmentsSectionState
           ],
         ),
         const Gap(12),
-        if (total == 1)
-          _UpcomingAppointmentCard(
-            appointment: widget.appointments.first,
-            onCancel: () => widget.onCancel(widget.appointments.first),
-            onDetail: () => widget.onDetail(widget.appointments.first),
-          )
-        else ...[
-          SizedBox(
-            height: 280 * MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.8),
-            child: PageView.builder(
-              controller: _pageController,
-              itemCount: total,
-              onPageChanged: (idx) => setState(() => _currentIndex = idx),
-              itemBuilder: (context, index) {
-                final appt = widget.appointments[index];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: SingleChildScrollView(
-                    physics: const NeverScrollableScrollPhysics(),
-                    child: _UpcomingAppointmentCard(
-                      appointment: appt,
-                      onCancel: () => widget.onCancel(appt),
-                      onDetail: () => widget.onDetail(appt),
-                    ),
-                  ),
-                );
-              },
+        GestureDetector(
+          onHorizontalDragEnd: total > 1
+              ? (details) {
+                  final velocity = details.primaryVelocity ?? 0;
+                  if (velocity < -100) {
+                    _goToNext();
+                  } else if (velocity > 100) {
+                    _goToPrev();
+                  }
+                }
+              : null,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: KeyedSubtree(
+              key: ValueKey(activeAppt.id),
+              child: _UpcomingAppointmentCard(
+                appointment: activeAppt,
+                onCancel: () => widget.onCancel(activeAppt),
+                onDetail: () => widget.onDetail(activeAppt),
+              ),
             ),
           ),
+        ),
+        if (total > 1) ...[
           const Gap(10),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(total, (index) {
               final isActive = index == _currentIndex;
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                width: isActive ? 22 : 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: isActive ? AppColors.primary : AppColors.outline,
-                  borderRadius: BorderRadius.circular(8),
+              return GestureDetector(
+                onTap: () => setState(() => _currentIndex = index),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  width: isActive ? 22 : 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: isActive ? AppColors.primary : AppColors.outline,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               );
             }),
