@@ -10,6 +10,7 @@ import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/cancel_queue_dialog.dart';
+import '../../../../core/widgets/empty_search_state.dart';
 import '../../application/home_notifier.dart';
 import '../../../booking/application/booking_notifier.dart';
 import '../../../booking/data/clinic_mock_catalog.dart';
@@ -113,6 +114,7 @@ class _HomeTabBody extends StatelessWidget {
                   _UniversalSearchResults(
                     query: homeState.searchQuery,
                     services: homeState.services,
+                    onReset: () => notifier.setSearchQuery(''),
                     onSelectService: (service) {
                       notifier.setSearchQuery('');
                       if (service.id == 'layanan-kamar') {
@@ -447,6 +449,7 @@ class _UniversalSearchResults extends StatelessWidget {
   const _UniversalSearchResults({
     required this.query,
     required this.services,
+    required this.onReset,
     required this.onSelectService,
     required this.onSelectPoli,
     required this.onSelectDoctor,
@@ -454,6 +457,7 @@ class _UniversalSearchResults extends StatelessWidget {
 
   final String query;
   final List<HospitalServiceItem> services;
+  final VoidCallback onReset;
   final ValueChanged<HospitalServiceItem> onSelectService;
   final void Function(String category, String poliName) onSelectPoli;
   final void Function(String category, String doctorName) onSelectDoctor;
@@ -492,6 +496,15 @@ class _UniversalSearchResults extends StatelessWidget {
         matchedPolis.isNotEmpty ||
         matchedDoctors.isNotEmpty;
 
+    if (!hasAny) {
+      return EmptySearchState(
+        query: query.trim(),
+        suggestion:
+            'Coba kata kunci lain seperti "Jantung", "Anak", "Fauzi", atau "Kamar".',
+        onReset: onReset,
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -506,18 +519,7 @@ class _UniversalSearchResults extends StatelessWidget {
           ),
         ],
       ),
-      child: !hasAny
-          ? Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'Tidak ditemukan hasil untuk "$query". Coba kata kunci lain seperti "Jantung", "Anak", atau "Fauzi".',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-            )
-          : Column(
+      child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (matchedServices.isNotEmpty) ...[

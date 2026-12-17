@@ -7,6 +7,7 @@ import '../../../../core/accessibility/a11y_constants.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/empty_search_state.dart';
 import '../../../../core/widgets/secondary_page_header.dart';
 import '../../application/booking_notifier.dart';
 import '../../data/clinic_mock_catalog.dart';
@@ -129,7 +130,18 @@ class _BookingStep2DokterScreenState
               const Gap(16),
 
               // Doctor Cards
-              ...filtered.map((doc) {
+              if (filtered.isEmpty)
+                EmptySearchState(
+                  query: _searchQuery.trim(),
+                  suggestion:
+                      'Dokter tidak ditemukan. Coba nama dokter lain atau reset pencarian.',
+                  onReset: () {
+                    _searchController.clear();
+                    setState(() => _searchQuery = '');
+                  },
+                )
+              else
+                ...filtered.map((doc) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Semantics(

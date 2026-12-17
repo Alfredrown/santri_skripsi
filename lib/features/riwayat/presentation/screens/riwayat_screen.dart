@@ -6,6 +6,7 @@ import '../../../../core/accessibility/a11y_announcer.dart';
 import '../../../../core/accessibility/a11y_constants.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/empty_search_state.dart';
 import '../../data/riwayat_mock_data.dart';
 
 class RiwayatScreen extends StatefulWidget {
@@ -266,7 +267,24 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
               const Gap(16),
 
               // Visit History Cards
-              ...filtered.map((visit) {
+              if (filtered.isEmpty)
+                EmptySearchState(
+                  query: _searchQuery.trim().isEmpty
+                      ? _selectedFilter
+                      : _searchQuery.trim(),
+                  suggestion:
+                      'Belum ada riwayat pemeriksaan yang cocok dengan filter atau kata kunci Anda.',
+                  onReset: () {
+                    _searchController.clear();
+                    setState(() {
+                      _searchQuery = '';
+                      _selectedFilter = 'Semua Kunjungan';
+                    });
+                    A11yAnnouncer.announce(context, 'Filter pencarian direset');
+                  },
+                )
+              else
+                ...filtered.map((visit) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 14),
                   child: Semantics(
