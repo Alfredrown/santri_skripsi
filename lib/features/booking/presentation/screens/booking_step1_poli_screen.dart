@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/accessibility/a11y_constants.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/empty_search_state.dart';
 import '../../../../core/widgets/secondary_page_header.dart';
 import '../../application/booking_notifier.dart';
 import '../../data/clinic_mock_catalog.dart';
@@ -189,17 +188,7 @@ class _BookingStep1PoliScreenState
               const Gap(16),
 
               // Poli List
-              if (filtered.isEmpty)
-                EmptySearchState(
-                  query: _searchQuery,
-                  entityLabel: 'Poliklinik',
-                  onReset: () {
-                    _searchController.clear();
-                    setState(() => _searchQuery = '');
-                  },
-                )
-              else
-                ...filtered.map((poli) {
+              ...filtered.map((poli) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Semantics(

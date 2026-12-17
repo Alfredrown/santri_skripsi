@@ -7,7 +7,6 @@ import '../../../../core/accessibility/a11y_announcer.dart';
 import '../../../../core/accessibility/a11y_constants.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/empty_search_state.dart';
 import '../../../booking/application/booking_notifier.dart';
 import '../../../booking/data/clinic_mock_catalog.dart';
 
@@ -352,18 +351,7 @@ class _JadwalScreenState extends ConsumerState<JadwalScreen> {
               const Gap(14),
 
               // Poliklinik List
-              if (filteredPolis.isEmpty)
-                EmptySearchState(
-                  query: _searchQuery,
-                  entityLabel: 'Poliklinik',
-                  onReset: () {
-                    _searchController.clear();
-                    setState(() => _searchQuery = '');
-                    A11yAnnouncer.announce(context, 'Pencarian poliklinik direset');
-                  },
-                )
-              else
-                ...filteredPolis.map((poli) {
+              ...filteredPolis.map((poli) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Semantics(
