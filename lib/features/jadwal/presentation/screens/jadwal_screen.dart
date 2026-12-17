@@ -7,6 +7,7 @@ import '../../../../core/accessibility/a11y_announcer.dart';
 import '../../../../core/accessibility/a11y_constants.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/empty_search_state.dart';
 import '../../../booking/application/booking_notifier.dart';
 import '../../../booking/data/clinic_mock_catalog.dart';
 
@@ -289,75 +290,80 @@ class _JadwalScreenState extends ConsumerState<JadwalScreen> {
               const Gap(12),
 
               // Search Bar (48dp min height)
-              MergeSemantics(
-                child: Semantics(
-                  label: 'Kolom pencarian poliklinik, dokter, atau spesialisasi',
-                  hint: 'Ketuk dua kali untuk mengetik kata kunci',
-                  child: Container(
-                  constraints: const BoxConstraints(
-                    minHeight: A11yConstants.minTouchTargetSize,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.outline),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    children: [
-                      SvgPicture.asset(
-                        AppAssets.search,
-                        width: 22,
-                        height: 22,
-                        excludeFromSemantics: true,
-                      ),
-                      const Gap(10),
-                      Expanded(
-                        child: TextField(
-                          controller: _searchController,
-                          onChanged: (v) => setState(() => _searchQuery = v),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: AppColors.onSurface,
-                          ),
-                          decoration: const InputDecoration(
-                            hintText: 'Cari dokter, spesialisasi, atau poli...',
-                            hintStyle: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.searchHint,
-                            ),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            filled: false,
-                            isDense: false,
-                            contentPadding: EdgeInsets.symmetric(vertical: 14),
-                          ),
-                        ),
-                      ),
-                      if (_searchQuery.isNotEmpty)
-                        IconButton(
-                          tooltip: 'Hapus teks pencarian',
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => _searchQuery = '');
-                            A11yAnnouncer.announce(context, 'Pencarian dihapus');
-                          },
-                          icon: const Icon(
-                            Icons.close_rounded,
-                            size: 20,
-                            color: AppColors.onSurfaceVariant,
-                          ),
-                        ),
-                    ],
-                  ),
+              Container(
+                constraints: const BoxConstraints(
+                  minHeight: A11yConstants.minTouchTargetSize,
                 ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.outline),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    SvgPicture.asset(
+                      AppAssets.search,
+                      width: 22,
+                      height: 22,
+                      excludeFromSemantics: true,
+                    ),
+                    const Gap(10),
+                    Expanded(
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: (v) => setState(() => _searchQuery = v),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.onSurface,
+                        ),
+                        decoration: const InputDecoration(
+                          hintText: 'Cari dokter, spesialisasi, atau poli...',
+                          hintStyle: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.searchHint,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
+                          isDense: false,
+                          contentPadding: EdgeInsets.symmetric(vertical: 14),
+                        ),
+                      ),
+                    ),
+                    if (_searchQuery.isNotEmpty)
+                      IconButton(
+                        tooltip: 'Hapus teks pencarian',
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                          A11yAnnouncer.announce(context, 'Pencarian dihapus');
+                        },
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
                 ),
               ),
               const Gap(14),
 
               // Poliklinik List
-              ...filteredPolis.map((poli) {
+              if (filteredPolis.isEmpty)
+                EmptySearchState(
+                  query: _searchQuery,
+                  entityLabel: 'Poliklinik',
+                  onReset: () {
+                    _searchController.clear();
+                    setState(() => _searchQuery = '');
+                    A11yAnnouncer.announce(context, 'Pencarian poliklinik direset');
+                  },
+                )
+              else
+                ...filteredPolis.map((poli) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Semantics(

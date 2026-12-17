@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/accessibility/a11y_constants.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/empty_search_state.dart';
 import '../../../../core/widgets/secondary_page_header.dart';
 import '../../application/booking_notifier.dart';
 import '../../data/clinic_mock_catalog.dart';
@@ -76,63 +77,57 @@ class _BookingStep1PoliScreenState
               const Gap(12),
 
               // Search Bar
-              MergeSemantics(
-                child: Semantics(
-                  label: 'Kolom pencarian poliklinik',
-                  hint: 'Ketuk dua kali untuk mencari nama poliklinik',
-                  child: Container(
-                  constraints: const BoxConstraints(
-                    minHeight: A11yConstants.minTouchTargetSize,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.outline),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    children: [
-                      SvgPicture.asset(
-                        AppAssets.search,
-                        width: 20,
-                        height: 20,
-                        excludeFromSemantics: true,
-                      ),
-                      const Gap(10),
-                      Expanded(
-                        child: TextField(
-                          controller: _searchController,
-                          onChanged: (v) => setState(() => _searchQuery = v),
-                          decoration: const InputDecoration(
-                            hintText: 'Cari dokter, spesialisasi, atau poli...',
-                            hintStyle: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.searchHint,
-                            ),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            filled: false,
-                            contentPadding: EdgeInsets.symmetric(vertical: 14),
-                          ),
-                        ),
-                      ),
-                      if (_searchQuery.isNotEmpty)
-                        IconButton(
-                          tooltip: 'Hapus teks pencarian',
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => _searchQuery = '');
-                          },
-                          icon: const Icon(
-                            Icons.close_rounded,
-                            size: 20,
-                            color: AppColors.onSurfaceVariant,
-                          ),
-                        ),
-                    ],
-                  ),
+              Container(
+                constraints: const BoxConstraints(
+                  minHeight: A11yConstants.minTouchTargetSize,
                 ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.outline),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    SvgPicture.asset(
+                      AppAssets.search,
+                      width: 20,
+                      height: 20,
+                      excludeFromSemantics: true,
+                    ),
+                    const Gap(10),
+                    Expanded(
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: (v) => setState(() => _searchQuery = v),
+                        decoration: const InputDecoration(
+                          hintText: 'Cari dokter, spesialisasi, atau poli...',
+                          hintStyle: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.searchHint,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
+                          contentPadding: EdgeInsets.symmetric(vertical: 14),
+                        ),
+                      ),
+                    ),
+                    if (_searchQuery.isNotEmpty)
+                      IconButton(
+                        tooltip: 'Hapus teks pencarian',
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
                 ),
               ),
               const Gap(12),
@@ -194,7 +189,17 @@ class _BookingStep1PoliScreenState
               const Gap(16),
 
               // Poli List
-              ...filtered.map((poli) {
+              if (filtered.isEmpty)
+                EmptySearchState(
+                  query: _searchQuery,
+                  entityLabel: 'Poliklinik',
+                  onReset: () {
+                    _searchController.clear();
+                    setState(() => _searchQuery = '');
+                  },
+                )
+              else
+                ...filtered.map((poli) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Semantics(

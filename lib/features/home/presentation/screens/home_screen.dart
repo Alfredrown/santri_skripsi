@@ -381,69 +381,63 @@ class _SearchBarState extends State<_SearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    return MergeSemantics(
-      child: Semantics(
-        label: 'Kolom pencarian dokter, spesialisasi, atau poli',
-        hint: 'Ketuk dua kali untuk mengetik kata kunci pencarian',
-        child: Container(
-        constraints: const BoxConstraints(
-          minHeight: A11yConstants.minTouchTargetSize,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.outline, width: 1),
-        ),
-        padding: const EdgeInsets.only(left: 12, right: 4),
-        child: Row(
-          children: [
-            SvgPicture.asset(
-              AppAssets.search,
-              width: 22,
-              height: 22,
-              excludeFromSemantics: true,
-            ),
-            const Gap(10),
-            Expanded(
-              child: TextField(
-                controller: _controller,
-                onChanged: widget.onChanged,
-                textInputAction: TextInputAction.search,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.onSurface,
-                ),
-                decoration: const InputDecoration(
-                  hintText: 'Cari dokter, spesialisasi, atau poli...',
-                  hintStyle: TextStyle(
-                    fontSize: 14,
-                    color: AppColors.searchHint,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  filled: false,
-                  isDense: false,
-                  contentPadding: EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
-            ),
-            if (widget.query.isNotEmpty)
-              IconButton(
-                tooltip: 'Hapus pencarian',
-                onPressed: () {
-                  _controller.clear();
-                  widget.onChanged('');
-                },
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: 20,
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-          ],
-        ),
+    return Container(
+      constraints: const BoxConstraints(
+        minHeight: A11yConstants.minTouchTargetSize,
       ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.outline, width: 1),
+      ),
+      padding: const EdgeInsets.only(left: 12, right: 4),
+      child: Row(
+        children: [
+          SvgPicture.asset(
+            AppAssets.search,
+            width: 22,
+            height: 22,
+            excludeFromSemantics: true,
+          ),
+          const Gap(10),
+          Expanded(
+            child: TextField(
+              controller: _controller,
+              onChanged: widget.onChanged,
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.onSurface,
+              ),
+              decoration: const InputDecoration(
+                hintText: 'Cari dokter, spesialisasi, atau poli...',
+                hintStyle: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.searchHint,
+                ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                isDense: false,
+                contentPadding: EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ),
+          if (widget.query.isNotEmpty)
+            IconButton(
+              tooltip: 'Hapus pencarian',
+              onPressed: () {
+                _controller.clear();
+                widget.onChanged('');
+              },
+              icon: const Icon(
+                Icons.close_rounded,
+                size: 20,
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -1062,8 +1056,10 @@ class _UpcomingAppointmentCard extends StatelessWidget {
                 Row(
                   children: [
                     Semantics(
+                      container: true,
                       button: true,
-                      label: 'Batalkan antrean',
+                      label:
+                          'Batalkan antrean ${appointment.userQueueNumber}, ${appointment.doctorName}',
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
                           minWidth: 96,
@@ -1079,11 +1075,13 @@ class _UpcomingAppointmentCard extends StatelessWidget {
                             ),
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                           ),
-                          child: const Text(
-                            'Batalkan',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
+                          child: const ExcludeSemantics(
+                            child: Text(
+                              'Batalkan',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ),
@@ -1092,8 +1090,10 @@ class _UpcomingAppointmentCard extends StatelessWidget {
                     const Gap(8),
                     Expanded(
                       child: Semantics(
+                        container: true,
                         button: true,
-                        label: 'Detail Tiket',
+                        label:
+                            'Detail Tiket antrean ${appointment.userQueueNumber}, ${appointment.doctorName}',
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(
                             minHeight: A11yConstants.minTouchTargetSize,
@@ -1109,11 +1109,13 @@ class _UpcomingAppointmentCard extends StatelessWidget {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 14),
                             ),
-                            child: const Text(
-                              'Detail Tiket',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
+                            child: const ExcludeSemantics(
+                              child: Text(
+                                'Detail Tiket',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ),
@@ -1479,6 +1481,7 @@ class _BottomNavBar extends StatelessWidget {
 
               return Expanded(
                 child: Semantics(
+                  container: true,
                   button: true,
                   selected: isSelected,
                   label: item.label,
@@ -1516,16 +1519,18 @@ class _BottomNavBar extends StatelessWidget {
                             ),
                           ),
                           const Gap(6),
-                          Text(
-                            item.label,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
-                              color: isSelected
-                                  ? AppColors.navActiveText
-                                  : AppColors.navInactive,
+                          ExcludeSemantics(
+                            child: Text(
+                              item.label,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w400,
+                                color: isSelected
+                                    ? AppColors.navActiveText
+                                    : AppColors.navInactive,
+                              ),
                             ),
                           ),
                         ],

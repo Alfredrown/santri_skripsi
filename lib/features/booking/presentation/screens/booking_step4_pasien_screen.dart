@@ -63,10 +63,15 @@ class _BookingStep4PasienScreenState
     showDialog<void>(
       context: context,
       builder: (dialogContext) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
+        return Semantics(
+          scopesRoute: true,
+          namesRoute: true,
+          explicitChildNodes: true,
+          label: 'Syarat dan Ketentuan Antrian Online',
+          child: Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
           insetPadding: const EdgeInsets.symmetric(horizontal: 20),
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -150,6 +155,7 @@ class _BookingStep4PasienScreenState
                 ),
               ],
             ),
+          ),
           ),
         );
       },

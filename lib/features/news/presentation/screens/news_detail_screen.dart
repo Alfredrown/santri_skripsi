@@ -147,9 +147,11 @@ class NewsDetailScreen extends StatelessWidget {
                           ),
                         ),
                         const Gap(12),
-                        const Text(
-                          '•',
-                          style: TextStyle(color: AppColors.onSurfaceVariant),
+                        const ExcludeSemantics(
+                          child: Text(
+                            '•',
+                            style: TextStyle(color: AppColors.onSurfaceVariant),
+                          ),
                         ),
                         const Gap(12),
                         Expanded(

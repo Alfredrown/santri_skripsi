@@ -6,6 +6,7 @@ import '../../../../core/accessibility/a11y_announcer.dart';
 import '../../../../core/accessibility/a11y_constants.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/empty_search_state.dart';
 import '../../data/riwayat_mock_data.dart';
 
 class RiwayatScreen extends StatefulWidget {
@@ -94,73 +95,67 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                 ),
                 child: Column(
                   children: [
-                    MergeSemantics(
-                      child: Semantics(
-                        label: 'Kolom pencarian riwayat diagnosis, obat, atau dokter',
-                        hint: 'Ketuk dua kali untuk mengetik kata kunci',
-                        child: Container(
-                        constraints: const BoxConstraints(
-                          minHeight: A11yConstants.minTouchTargetSize,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Row(
-                          children: [
-                            SvgPicture.asset(
-                              AppAssets.search,
-                              width: 20,
-                              height: 20,
-                              excludeFromSemantics: true,
-                            ),
-                            const Gap(10),
-                            Expanded(
-                              child: TextField(
-                                controller: _searchController,
-                                onChanged: (v) =>
-                                    setState(() => _searchQuery = v),
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: AppColors.onSurface,
-                                ),
-                                decoration: const InputDecoration(
-                                  hintText: 'Cari diagnosis, obat, dokter...',
-                                  hintStyle: TextStyle(
-                                    fontSize: 14,
-                                    color: AppColors.searchHint,
-                                  ),
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  filled: false,
-                                  isDense: false,
-                                  contentPadding:
-                                      EdgeInsets.symmetric(vertical: 14),
-                                ),
-                              ),
-                            ),
-                            if (_searchQuery.isNotEmpty)
-                              IconButton(
-                                tooltip: 'Hapus teks pencarian',
-                                onPressed: () {
-                                  _searchController.clear();
-                                  setState(() => _searchQuery = '');
-                                  A11yAnnouncer.announce(
-                                    context,
-                                    'Pencarian dihapus',
-                                  );
-                                },
-                                icon: const Icon(
-                                  Icons.close_rounded,
-                                  size: 20,
-                                  color: AppColors.onSurfaceVariant,
-                                ),
-                              ),
-                          ],
-                        ),
+                    Container(
+                      constraints: const BoxConstraints(
+                        minHeight: A11yConstants.minTouchTargetSize,
                       ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        children: [
+                          SvgPicture.asset(
+                            AppAssets.search,
+                            width: 20,
+                            height: 20,
+                            excludeFromSemantics: true,
+                          ),
+                          const Gap(10),
+                          Expanded(
+                            child: TextField(
+                              controller: _searchController,
+                              onChanged: (v) =>
+                                  setState(() => _searchQuery = v),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: AppColors.onSurface,
+                              ),
+                              decoration: const InputDecoration(
+                                hintText: 'Cari diagnosis, obat, dokter...',
+                                hintStyle: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColors.searchHint,
+                                ),
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                filled: false,
+                                isDense: false,
+                                contentPadding:
+                                    EdgeInsets.symmetric(vertical: 14),
+                              ),
+                            ),
+                          ),
+                          if (_searchQuery.isNotEmpty)
+                            IconButton(
+                              tooltip: 'Hapus teks pencarian',
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
+                                A11yAnnouncer.announce(
+                                  context,
+                                  'Pencarian dihapus',
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                size: 20,
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                     const Gap(12),
@@ -272,7 +267,21 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
               const Gap(16),
 
               // Visit History Cards
-              ...filtered.map((visit) {
+              if (filtered.isEmpty)
+                EmptySearchState(
+                  query: _searchQuery,
+                  entityLabel: 'Riwayat kunjungan',
+                  onReset: () {
+                    _searchController.clear();
+                    setState(() {
+                      _searchQuery = '';
+                      _selectedFilter = 'Semua Kunjungan';
+                    });
+                    A11yAnnouncer.announce(context, 'Filter riwayat direset');
+                  },
+                )
+              else
+                ...filtered.map((visit) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 14),
                   child: Semantics(
