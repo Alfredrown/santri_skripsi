@@ -1056,10 +1056,10 @@ class _UpcomingAppointmentCard extends StatelessWidget {
                 Row(
                   children: [
                     Semantics(
-                      container: true,
                       button: true,
                       label:
                           'Batalkan antrean ${appointment.userQueueNumber}, ${appointment.doctorName}',
+                      excludeSemantics: true,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
                           minWidth: 96,
@@ -1075,13 +1075,11 @@ class _UpcomingAppointmentCard extends StatelessWidget {
                             ),
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                           ),
-                          child: const ExcludeSemantics(
-                            child: Text(
-                              'Batalkan',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                              ),
+                          child: const Text(
+                            'Batalkan',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -1090,10 +1088,10 @@ class _UpcomingAppointmentCard extends StatelessWidget {
                     const Gap(8),
                     Expanded(
                       child: Semantics(
-                        container: true,
                         button: true,
                         label:
                             'Detail Tiket antrean ${appointment.userQueueNumber}, ${appointment.doctorName}',
+                        excludeSemantics: true,
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(
                             minHeight: A11yConstants.minTouchTargetSize,
@@ -1109,13 +1107,11 @@ class _UpcomingAppointmentCard extends StatelessWidget {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 14),
                             ),
-                            child: const ExcludeSemantics(
-                              child: Text(
-                                'Detail Tiket',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                            child: const Text(
+                              'Detail Tiket',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),

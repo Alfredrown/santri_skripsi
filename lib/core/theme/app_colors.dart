@@ -24,7 +24,7 @@ abstract final class AppColors {
 
   // Neutrals & Borders
   static const Color outline = Color(0xFFE1E1E1);
-  static const Color navInactive = Color(0xFF888888);
+  static const Color navInactive = Color(0xFF595959);
   static const Color navActiveText = Color(0xFF1F1F1F);
   static const Color queueMutedText = Color(0xFFFFFFFF);
   static const Color searchHint = Color(0xFF6B7280);
